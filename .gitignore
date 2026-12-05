@@ -1,0 +1,33 @@
+# Terraform — state dan cache jangan masuk repo
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+crash.log
+override.tf
+override.tf.json
+
+# Pemboleh ubah yang mungkin ada rahsia (contoh tanpa rahsia: *.tfvars.example)
+*.tfvars
+!*.tfvars.example
+
+# Rahsia
+.env
+*.pem
+*.key
+vault-password-file
+.vault_pass
+
+# Ansible
+*.retry
+ansible/inventory.ini
+
+# Aplikasi
+node_modules/
+app/dist/
+app/node_modules/
+
+# Editor / OS
+.DS_Store
+*.swp

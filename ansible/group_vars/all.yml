@@ -1,0 +1,8 @@
+---
+# Nilai ini diisi selepas `terraform apply` + push imej.
+# Ganti dengan output sebenar sebelum menjalankan site.yml.
+
+aws_region: ap-southeast-1
+
+# terraform output -raw ecr_url  +  ":" + short SHA commit
+ship_image: "GANTI-ECR-URL:GANTI-SHA"

@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Satu-satunya sasaran yang dinilai: node_exporter pada web server.
+  - job_name: web
+    static_configs:
+      - targets: ["10.0.0.5:9100"]

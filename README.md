@@ -34,7 +34,7 @@ Laman Ship (aplikasi), dashboard Grafana (monitoring).
 | Cara diambil | `git archive HEAD` → extract ke `app/` (bukan submodule, bukan clone bersarang) |
 | Semakan | `diff -r --exclude=.git <ship-checkout> app/` → tiada beza |
 | Kredit 3D | [`app/CREDITS.md`](app/CREDITS.md) — 4 model oleh Quaternius, CC0 1.0 |
-| Ubahan kita | `app/ship.config.json` (shipName + color), `app/Dockerfile`, `app/.dockerignore` |
+| Ubahan kita | `app/ship.config.json` (Korokk Ship, Red, Interceptor, Phoenix) |
 
 Semak semula provenance pada bila-bila masa:
 

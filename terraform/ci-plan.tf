@@ -60,10 +60,13 @@ data "aws_iam_policy_document" "ci_planner" {
       "ec2:Describe*",
       "ecr:Describe*",
       "ecr:List*",
-      "ecr:GetAuthorizationToken",
+      "ecr:Get*",
+      "ecr:BatchGet*",
       "iam:Get*",
       "iam:List*",
       "logs:Describe*",
+      "ssm:Describe*",
+      "ssm:List*",
     ]
     resources = ["*"]
   }

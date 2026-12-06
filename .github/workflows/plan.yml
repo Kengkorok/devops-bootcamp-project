@@ -1,0 +1,73 @@
+name: Plan
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "terraform/**"
+      - ".github/workflows/plan.yml"
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+env:
+  AWS_REGION: ap-southeast-1
+  TF_IN_AUTOMATION: "1"
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.CI_PLAN_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: terraform init
+        run: terraform init -input=false -no-color
+
+      # -lock=false: role baca-sahaja tidak menulis .tflock ke bucket state
+      - name: terraform plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -input=false -lock=false -no-color -out=tfplan 2>&1 | tee plan.txt
+          status=${PIPESTATUS[0]}
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          {
+            echo "### terraform plan"
+            echo '```'
+            tail -n 60 plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Komen pada PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.plan.outcome }}
+        run: |
+          {
+            echo "### terraform plan — ${STATUS}"
+            echo '<details><summary>Ringkasan</summary>'
+            echo
+            echo '```'
+            grep -E '^(Plan:|No changes|Error|  # )' plan.txt | head -60
+            echo '```'
+            echo '</details>'
+          } > body.md
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file body.md

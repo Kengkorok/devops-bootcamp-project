@@ -14,7 +14,8 @@
   hosts: all
   become: true
   vars:
-    docker_users: [ubuntu]
+    # Ubuntu AMI + SSM: satu-satunya akaun manusia ialah `ssm-user`.
+    docker_users: [ssm-user]
   roles:
     - geerlingguy.docker
 

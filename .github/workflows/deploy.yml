@@ -17,6 +17,10 @@ env:
   ECR_REPO: devops-bootcamp/final-project-kengkorok
   ACCOUNT: "643254130249"
 
+concurrency:
+  group: deploy-ship
+  cancel-in-progress: false
+
 jobs:
   deploy:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}

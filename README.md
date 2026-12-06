@@ -9,10 +9,11 @@ Laman Ship (aplikasi), dashboard Grafana (monitoring).
 | 1 | Ship | [https://web.korokk.com](https://web.korokk.com) |
 | 2 | Dashboard Grafana untuk monitoring | [https://monitoring.korokk.com](https://monitoring.korokk.com) |
 | 3 | Repo GitHub | [github.com/Kengkorok/devops-bootcamp-project](https://github.com/Kengkorok/devops-bootcamp-project) |
+| 4 | Dokumentasi (Pages) | [https://docs.korokk.com](https://docs.korokk.com) |
 
 > **Akaun penilai Grafana:** username `penilai` — kata laluan akan dihantar dalam LMS Infratify
 >
-> **Status semasa:** deployment yang diuji pada `6 Disember 2026` ialah commit `e6d09a4`.
+> **Status semasa:** imej yang berjalan di web ialah `6b3312bdc18a` — dibina dan digelar oleh CI, bukan push manual.
 
 ![Seni bina projek](docs/images/architecture.png)
 
@@ -36,7 +37,7 @@ Laman Ship (aplikasi), dashboard Grafana (monitoring).
 | Cara diambil | `git archive HEAD` → extract ke `app/` (bukan submodule, bukan clone bersarang) |
 | Semakan | `diff -r --exclude=.git <ship-checkout> app/` → tiada beza |
 | Kredit 3D | [`app/CREDITS.md`](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/app/CREDITS.md) — 4 model oleh Quaternius, CC0 1.0 |
-| Ubahan kita | `app/ship.config.json` (Korokk Ship, Red, Interceptor, Phoenix) |
+| Ubahan kita | `app/ship.config.json` (**Korokk Merdeka**, Red, Interceptor, Phoenix) |
 
 Semak semula provenance pada bila-bila masa:
 
@@ -80,8 +81,36 @@ Rajah penuh + tangkapan association route table: [docs/architecture.md](https://
 | 2. Bina & push imej | server kerja | `docker build … app && docker push` |
 | 3. Konfigurasi | controller (SSM) | `ansible-playbook -i inventory.ini site.yml` |
 | 4. Sahkan | pelayar peribadi | web + Grafana + `up{job="web"}` |
+| 5. Selepas itu | CI | merge ke `main` → imej ditolak ECR → controller deploy sendiri |
 
 Arahan penuh dengan nilai sebenar: [docs/runbook.md](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/runbook.md).
+
+## CI/CD
+
+| Workflow | Picu | Apa ia buat |
+|---|---|---|
+| `Format` | PR ke `main` | `terraform fmt -check` + `terraform validate` |
+| `Plan` | PR ke `main` | `terraform plan` baca-sahaja, komen ringkasan pada PR — wajib lulus sebelum merge |
+| `Push imej ke ECR` | push ke `main` yang ubah `app/**` | bina imej, tolak dengan tag `<short-sha>` |
+| `Deploy Ship` | selepas push ECR berjaya | SSM Run Command ke controller → `ansible-playbook` → smoke test domain |
+| `Dokumentasi` | push ke `main` | bina `https://docs.korokk.com` daripada semua markdown |
+
+Tiada access key disimpan di GitHub. Tiga role berasingan mempercayai token OIDC GitHub:
+
+| Role | Boleh |
+|---|---|
+| `devops-ci-publisher` | push ke satu repositori ECR |
+| `devops-ci-planner` | baca state + `Describe*`/`Get*` untuk `terraform plan` |
+| `devops-ci-deployer` | `ssm:SendCommand` ke **satu** instance (controller), dokumen `AWS-RunShellScript` |
+
+Ruleset `main-protected` (Active): merge hanya melalui PR dan status check `plan` mesti lulus.
+
+Aliran penuh: ubah `app/` → PR → plan hijau → merge → imej ditolak ke ECR → controller jalankan playbook
+dengan tag commit itu → `https://web.korokk.com` 200.
+
+![Deploy melalui CI](docs/images/workflow-deploy.png)
+
+Butiran dan bukti: [docs/evidence/bonus.md](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/evidence/bonus.md).
 
 ## Bukti
 

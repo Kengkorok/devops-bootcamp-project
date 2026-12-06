@@ -25,7 +25,7 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.17.2"
+          terraform_version: "1.17.3"
           terraform_wrapper: false
 
       - uses: aws-actions/configure-aws-credentials@v4
@@ -67,4 +67,14 @@ jobs:
             echo '```'
             echo '</details>'
           } > body.md
-          gh pr comment "${{ github.event.pull_request.number }}" --body-file body.md
+
+          # PR boleh trigger plan berkali-kali; kemas kini komen sedia ada supaya tak berlonggok.
+          num="${{ github.event.pull_request.number }}"
+          existing=$(gh api "repos/${{ github.repository }}/issues/${num}/comments?per_page=100" \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("### terraform plan")))][0].id // ""')
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/${existing}" \
+              -f body="$(cat body.md)" > /dev/null
+          else
+            gh pr comment "$num" --body-file body.md
+          fi

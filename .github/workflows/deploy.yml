@@ -49,7 +49,7 @@ jobs:
             --comment "deploy ${IMAGE##*:}" \
             --timeout-seconds 1800 \
             --parameters commands="[
-              \"set -euo pipefail\",
+              \"set -eu\",
               \"sudo -u ssm-user bash -lc 'cd ~/devops-bootcamp-project && git fetch -q origin main && git reset -q --hard origin/main && source ~/ansible-env/bin/activate && cd ansible && ansible-playbook -i inventory.ini site.yml -e ship_image=${IMAGE}'\"
             ]" \
             --query 'Command.CommandId' --output text)

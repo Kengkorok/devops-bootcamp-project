@@ -1,0 +1,17 @@
+IAM Policy Simulator — devops-bootcamp-project
+Dijalankan: 2026-12-06 22:27 +08
+Akaun: 643254130249   Region: ap-southeast-1
+Resource: arn:aws:ecr:ap-southeast-1:643254130249:repository/devops-bootcamp/final-project-kengkorok
+
+Perintah: aws iam simulate-principal-policy --policy-source-arn <role> --action-names <action> --resource-arns <resource>
+
+devops-web-ssm-role            ecr:PutImage               TIDAK BOLEH  (implicitDeny)
+devops-web-ssm-role            ecr:BatchGetImage          BOLEH        (allowed)
+devops-monitoring-ssm-role     ecr:GetAuthorizationToken  TIDAK BOLEH  (implicitDeny)
+devops-monitoring-ssm-role     ecr:BatchGetImage          TIDAK BOLEH  (implicitDeny)
+devops-controller-ssm-role     ecr:GetAuthorizationToken  BOLEH        (allowed)
+devops-controller-ssm-role     ecr:PutImage               TIDAK BOLEH  (implicitDeny)
+devops-ci-publisher            ecr:PutImage               BOLEH        (allowed)
+devops-ci-publisher            iam:CreateUser             TIDAK BOLEH  (implicitDeny)
+
+Nota: implicitDeny bermakna tiada polisi yang membenarkan tindakan itu — bukan sekadar ditolak oleh SCP.

@@ -10,10 +10,10 @@ Status per 6 Disember 2026. Semua bukti di bawah diambil daripada run sebenar, b
 | CI push ke ECR | +3 | **Siap** | Run `47656574896` → tag `8d28fb8f1915`, digest sama di ECR |
 | CI deploy ke web (SSM Run Command) | +4 | Belum | — |
 | Ansible tanpa 22 | +3 | **Siap** | `ok=49 changed=0 failed=0` melalui plugin SSM; tiada ingress 22 |
-| IAM least privilege | +2 | Sebahagian | Jadual principal siap; Policy Simulator belum dirakam |
+| IAM least privilege | +2 | **Siap** | Policy Simulator: 3 `allowed`, 5 `implicitDeny` ikut reka bentuk |
 | Liputan IaC penuh | +3 | Belum | — |
 
-Jumlah bonus yang sudah boleh dituntut: **+10** (+3 lagi bila IAM disiapkan).
+Jumlah bonus yang sudah boleh dituntut: **+12**.
 
 ## Format kod (+2)
 
@@ -112,4 +112,23 @@ Role dipisah ikut tugas, tiada satu role "admin untuk semua":
 
 Fail berkaitan: [`terraform/iam.tf`](../../terraform/iam.tf), [`terraform/ci.tf`](../../terraform/ci.tf).
 
-Belum siap: rakaman IAM Policy Simulator (web tidak boleh `ecr:PutImage`, monitoring tiada akses ECR).
+### Bukti Policy Simulator
+
+Dijalankan pada 2026-12-06 22:27 (+08) terhadap role sebenar — bukan andaian.
+
+```
+devops-web-ssm-role            ecr:PutImage               TIDAK BOLEH  (implicitDeny)
+devops-web-ssm-role            ecr:BatchGetImage          BOLEH        (allowed)
+devops-monitoring-ssm-role     ecr:GetAuthorizationToken  TIDAK BOLEH  (implicitDeny)
+devops-monitoring-ssm-role     ecr:BatchGetImage          TIDAK BOLEH  (implicitDeny)
+devops-controller-ssm-role     ecr:GetAuthorizationToken  BOLEH        (allowed)
+devops-controller-ssm-role     ecr:PutImage               TIDAK BOLEH  (implicitDeny)
+devops-ci-publisher            ecr:PutImage               BOLEH        (allowed)
+devops-ci-publisher            iam:CreateUser             TIDAK BOLEH  (implicitDeny)
+```
+
+Log penuh: [`iam-simulator.txt`](iam-simulator.txt).
+
+Bacaan: web boleh tarik imej tetapi tidak boleh tolak; monitoring langsung tiada akses ECR;
+controller boleh ambil token tetapi tidak boleh tolak; CI hanya boleh tolak ke satu repositori dan
+tidak boleh mencipta pengguna IAM.

@@ -36,6 +36,7 @@ jobs:
           cp ansible/site.yml ansible/requirements.yml site/ansible/ 2>/dev/null || true
           cp -r ansible/group_vars site/ansible/ 2>/dev/null || true
           cp app/Dockerfile app/ship.config.json site/ 2>/dev/null || true
+          mkdir -p site/docs/evidence
           cp docs/evidence/*.txt docs/evidence/*.sh site/docs/evidence/ 2>/dev/null || true
 
           # Gaya ringkas, sesuai dibaca di telefon

@@ -79,3 +79,5 @@ output "ci_plan_role_arn" {
   description = "Nilai untuk repository variable CI_PLAN_ROLE_ARN"
   value       = aws_iam_role.ci_planner.arn
 }
+
+# ujian plan gate

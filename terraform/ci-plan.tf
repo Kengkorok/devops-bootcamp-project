@@ -39,17 +39,17 @@ resource "aws_iam_role" "ci_planner" {
 
 data "aws_iam_policy_document" "ci_planner" {
   statement {
-    sid    = "ReadState"
+    sid    = "ReadStateAndTransferBuckets"
     effect = "Allow"
     actions = [
-      "s3:GetObject",
-      "s3:ListBucket",
-      "s3:GetBucketLocation",
-      "s3:GetBucketVersioning",
+      "s3:Get*",
+      "s3:List*",
     ]
     resources = [
       "arn:aws:s3:::bootcamp-2026-safwan-643254130249-ap-southeast-1-an",
       "arn:aws:s3:::bootcamp-2026-safwan-643254130249-ap-southeast-1-an/*",
+      "arn:aws:s3:::devops-bootcamp-ssm-transfer-643254130249",
+      "arn:aws:s3:::devops-bootcamp-ssm-transfer-643254130249/*",
     ]
   }
 
@@ -79,3 +79,5 @@ output "ci_plan_role_arn" {
   description = "Nilai untuk repository variable CI_PLAN_ROLE_ARN"
   value       = aws_iam_role.ci_planner.arn
 }
+
+# ujian plan gate

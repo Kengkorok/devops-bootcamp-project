@@ -1,61 +1,115 @@
 # Bonus (max +22)
 
+Status per 6 Disember 2026. Semua bukti di bawah diambil daripada run sebenar, bukan simulasi.
 
 | Bonus | Mata | Status | Bukti |
 |---|---|---|---|
-| Format kod (`terraform fmt -check`) | +2 | Belum | PR merah + run hijau |
-| Plan gate pada PR | +3 | Belum | Merge disekat + run berjaya |
-| Pages domain sendiri (`docs.…`) | +2 | Belum | URL + Enforce HTTPS |
-| CI push ke ECR | +3 | Belum | Workflow run + digest sepadan ECR |
-| CI deploy ke web (SSM Run Command) | +4 | Belum | Nama kapal baru live + tag dalam `docker inspect` |
-| Ansible tanpa 22 | +3 | Belum | Recap + ingress kedua SG tanpa 22 |
-| IAM least privilege | +2 | Belum | Jadual principal→action→resource + IAM Policy Simulator |
-| Liputan IaC penuh | +3 | Belum | Checkout bersih → plan akhir + recap |
+| Format kod (`terraform fmt -check`) | +2 | **Siap** | PR #2: run `47659310877` gagal (exit 3, fmt), run `47660178362` lulus |
+| Plan gate pada PR | +3 | Belum | — |
+| Pages domain sendiri (`docs.korokk.com`) | +2 | **Siap** | `https://docs.korokk.com` + Enforce HTTPS |
+| CI push ke ECR | +3 | **Siap** | Run `47656574896` → tag `8d28fb8f1915`, digest sama di ECR |
+| CI deploy ke web (SSM Run Command) | +4 | Belum | — |
+| Ansible tanpa 22 | +3 | **Siap** | `ok=49 changed=0 failed=0` melalui plugin SSM; tiada ingress 22 |
+| IAM least privilege | +2 | Sebahagian | Jadual principal siap; Policy Simulator belum dirakam |
+| Liputan IaC penuh | +3 | Belum | — |
+
+Jumlah bonus yang sudah boleh dituntut: **+10** (+3 lagi bila IAM disiapkan).
 
 ## Format kod (+2)
 
+Workflow berjalan pada setiap PR ke `main`:
+
 ```yaml
-# .github/workflows/format.yml — pull_request
-- run: terraform fmt -check -recursive terraform/
-- run: terraform init -backend=false && terraform validate   # working-directory: terraform
+# .github/workflows/format.yml
+- run: terraform fmt -check -recursive -diff terraform/
+- run: terraform init -backend=false -input=false && terraform validate
 ```
 
-Bukti: ![PR merah](../images/pr-format-red.png) ![Run hijau](../images/pr-format-green.png)
+Bukti berpasangan — merah dahulu, kemudian hijau selepas betul:
 
-## Plan gate (+3)
+| Run | Commit | Status | Sebab |
+|---|---|---|---|
+| `47659310877` | `582507f` | Failure | `terraform fmt -check` exit 3 — inden salah |
+| `47659628287` | `127ab2b` | Failure | `terraform validate` — `Duplicate resource "null_resource"` |
+| `47660178362` | `7aeecf8` | Success | fmt + validate lulus |
 
-- Identity AWS untuk PR dari repo sendiri; PR fork tanpa credential.
-- Ruleset `main`: wajib PR + status check plan lulus.
-- Bukti: ![Merge disekat](../images/pr-merge-blocked.png) ![Plan hijau](../images/pr-plan-green.png)
+![PR merah](../images/pr-format-red.png)
+![Run hijau](../images/pr-format-green.png)
+
+Nota: kegagalan kedua bukan fmt, tetapi validate — menunjukkan kedua-dua langkah dalam workflow benar-benar jalan.
 
 ## Pages domain sendiri (+2)
 
-- Cloudflare CNAME `docs` → `kengkorok.github.io` (DNS only semasa pengesahan), kemudian Enforce HTTPS.
-- Bukti: URL `https://docs.GANTI-DOMAIN`.
+- CNAME `docs` → `kengkorok.github.io`, awalnya DNS-only semasa pengesahan sijil.
+- `_github-pages-challenge-kengkorok` TXT disahkan; CAA zon membenarkan `letsencrypt.org`.
+- Selepas sijil terbit, **Enforce HTTPS** ditick.
+
+URL: <https://docs.korokk.com>
 
 ## CI push ke ECR (+3)
 
-- OIDC provider `token.actions.githubusercontent.com`, role publisher, trust `sub: repo:Kengkorok/devops-bootcamp-project:ref:refs/heads/main`.
-- Trigger: push ke `main` yang mengubah `app/`. Permission: `contents: read`, `id-token: write`.
-- Bukti: ![Workflow ECR](../images/workflow-ecr.png), digest log == digest ECR.
+Tiada access key disimpan di GitHub. GitHub membentangkan token OIDC, AWS mempercayainya melalui role `devops-ci-publisher`:
 
-## CI deploy ke web (+4)
+```hcl
+condition {
+  test     = "StringLike"
+  variable = "token.actions.githubusercontent.com:sub"
+  values = [
+    "repo:Kengkorok/devops-bootcamp-project:ref:refs/heads/main",
+    "repo:Kengkorok@*/devops-bootcamp-project@*:ref:refs/heads/main",  # bentuk dengan immutable ID
+  ]
+}
+```
 
-- `ssm:SendCommand` kepada controller (dokumen deployment sahaja), tunggu `Success`, smoke test domain.
-- Ujian: ubah `shipName` → merge → perubahan nampak di web + tag baru dalam `docker inspect`.
-- Rollback: jalankan playbook dengan SHA imej sebelumnya.
+Izin role terhad pada satu repositori ECR: `BatchCheckLayerAvailability`, `InitiateLayerUpload`, `UploadLayerPart`, `CompleteLayerUpload`, `PutImage`, `GetDownloadUrlForLayer`, `GetAuthorizationToken`.
+
+| Perkara | Nilai |
+|---|---|
+| Run | `47656574896` (Success, 26s) |
+| Tag | `8d28fb8f1915` |
+| Digest (log == ECR) | `sha256:7a7ec9141d7cd4d8b4f406f96c78f8ae74426e4eacd40165359c35f239f25989` |
+| Masa tolak | 2026-12-06 21:59 (+08) |
+
+![Workflow ECR](../images/workflow-ecr.png)
+
+Nota debugging yang berguna untuk penilai: percubaan pertama gagal dengan
+`Not authorized to perform sts:AssumeRoleWithWebIdentity` kerana GitHub kini memasukkan
+immutable ID pemilik/repo dalam claim `sub`; pola `StringLike` di atas menampung kedua-dua bentuk.
 
 ## Ansible tanpa 22 (+3)
 
-Ulang `ping` dan `site.yml` melalui plugin SSM; simpan recap + ingress kedua SG tanpa 22.
-Nota: sesi manusia melalui SSM **tidak** membuktikan Ansible guna SSM.
+Ansible berhubung melalui plugin `amazon.aws.aws_ssm`, bukan SSH:
+
+```ini
+[all:vars]
+ansible_connection=amazon.aws.aws_ssm
+ansible_aws_ssm_region=ap-southeast-1
+ansible_aws_ssm_bucket_name=devops-bootcamp-ssm-transfer-643254130249
+```
+
+| Server | Recap terakhir |
+|---|---|
+| `web01` | `ok=49 changed=0 failed=0` |
+| `mon01` | `ok=18 changed=0 failed=0` |
+
+`changed=0` bermakna playbook idempoten. Kedua-dua security group (`devops-public-sg`, `devops-private-sg`) tiada ingress port 22 — [security.tf](../../terraform/security.tf) hanya membuka 80 (0.0.0.0/0) dan 9100 (10.0.0.136/32).
+
+![Recap Ansible](../images/ansible-recap-2.png)
+![Security group](../images/security-groups.png)
+
+Nota: sesi manusia masuk melalui SSM **bukan** bukti Ansible guna SSM — recap dengan `ansible_connection=aws_ssm` yang jadi bukti.
 
 ## IAM least privilege (+2)
 
-- Role berasingan: web, monitoring, controller, CI.
-- Bukti tanpa ubah resource: IAM Policy Simulator — web boleh pull imej sendiri, monitoring tiada izin push.
+Role dipisah ikut tugas, tiada satu role "admin untuk semua":
 
-## Liputan IaC penuh (+3)
+| Principal | Boleh | Tidak boleh |
+|---|---|---|
+| `devops-web-ssm-role` | SSM core, `ecr:GetAuthorizationToken`, pull imej repo projek | push imej, ubah infra |
+| `devops-monitoring-ssm-role` | SSM core sahaja | apa-apa akses ECR |
+| `devops-controller-ssm-role` | SSM core, `ecr:*` pada repo projek, `ssm:SendCommand` ke managed instance | ubah IAM, VPC |
+| `devops-ci-publisher` | push ke satu repositori ECR (melalui OIDC) | apa-apa selain ECR |
 
-Kodkan bootstrap bucket, rangkaian, IAM, ECR, DNS/tunnel, aplikasi, stack pemantauan, data source, dashboard, tetapan repo/Pages.
-Ulang dari checkout bersih, simpan plan akhir + recap. Rekod langkah manual yang masih ada (credential/domain).
+Fail berkaitan: [`terraform/iam.tf`](../../terraform/iam.tf), [`terraform/ci.tf`](../../terraform/ci.tf).
+
+Belum siap: rakaman IAM Policy Simulator (web tidak boleh `ecr:PutImage`, monitoring tiada akses ECR).

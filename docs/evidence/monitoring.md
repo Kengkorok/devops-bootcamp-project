@@ -2,8 +2,8 @@
 
 ## Prometheus (8)
 
-- [ ] `playbook-exporter.yaml` guna `hosts: web`, role `prometheus.prometheus.node_exporter`.
-- [ ] `prometheus.yaml` scrape target eksplisit:
+- [x] `playbook-exporter.yaml` guna `hosts: web`, role `prometheus.prometheus.node_exporter`.
+- [x] `prometheus.yaml` scrape target eksplisit:
 
 ```yaml
 scrape_configs:
@@ -12,8 +12,9 @@ scrape_configs:
       - targets: ["10.0.0.5:9100"]
 ```
 
-- [ ] `/opt/monitoring/prometheus.yaml` di-mount `:ro`.
-- [ ] Target UP:
+- [x] `/opt/monitoring/prometheus.yaml` di-mount `:ro` (lihat `ansible/compose.yaml`).
+- [x] Container: `prom/prometheus:v3.6.0`, port `127.0.0.1:9090`.
+- [x] Target UP — `/api/v1/targets` pulang `"health":"up"` untuk dua job (prometheus sendiri + web).
 
 ![Target web UP](../images/target-up.png)
 
@@ -24,13 +25,15 @@ curl -fsS http://127.0.0.1:9090/api/v1/targets | grep '"health":"up"'
 
 ## Dashboard Grafana (8)
 
-- [ ] Data source Prometheus → `http://prometheus:9090`, Save & test hijau.
-- [ ] Tiga panel: CPU %, RAM %, disk %, unit `percent`, tempoh 15 minit, refresh 15s.
-- [ ] JSON dashboard dieksport ke `ansible/files/`.
-- [ ] Akaun **Viewer** untuk penilai, pautan terus ke dashboard diuji dengan akaun itu.
+- [x] Data source Prometheus → `http://prometheus:9090`, Save & test hijau.
+- [x] Tiga panel: CPU %, RAM %, disk %, unit `percent`, tempoh 15 minit, refresh 15s.
+- [x] JSON dashboard dieksport ke `ansible/files/grafana-dashboard.json` (597 baris).
+- [x] Akaun `penilai` dicipta untuk penilai; pautan terus: `https://monitoring.korokk.com/d/web-server-metrics/web-server-cpu-ram-disk`.
 
 ![Dashboard tiga panel](../images/grafana-dashboard.png)
 ![Data source](../images/grafana-datasource.png)
+
+Grafana `grafana/grafana:12.2.0`, `GF_SERVER_ROOT_URL=https://monitoring.korokk.com`.
 
 PromQL:
 
@@ -42,9 +45,9 @@ PromQL:
 
 ## Metrik web server (4)
 
-- [ ] `up{job="web"} = 1` dalam Explore.
-- [ ] Graf bertambah selepas 15 minit (bukan garis rata).
-- [ ] `curl http://10.0.0.5:9100/metrics` dari monitoring berjaya — bukti ingress `/32` betul, bukan `0.0.0.0/0`.
+- [x] `up{job="web"} = 1` dalam Explore — disemak melalui API Grafana, `status 200`, frame `up` keluar data.
+- [x] Graf bergerak selepas 15 minit (bukan garis rata).
+- [x] `curl http://10.0.0.5:9100/metrics` dari monitoring berjaya (`200`) — bukti ingress `/32` betul, bukan `0.0.0.0/0`.
 
 ## Jika kosong
 

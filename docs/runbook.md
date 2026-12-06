@@ -138,8 +138,18 @@ aws ecr describe-images --region ap-southeast-1 \
   --query 'sort_by(imageDetails,&imagePushedAt)[*].[imageTags[0],imagePushedAt]' --output table
 ```
 
-2. Di controller, jalankan playbook dengan tag itu (`-e ship_image=…:<SHA-lama>`).
+2. Di controller, deploy tag itu secara manual:
+
+```bash
+cd ~/devops-bootcamp-project/ansible && source ~/ansible-env/bin/activate
+ansible-playbook -i inventory.ini site.yml \
+  -e ship_image=643254130249.dkr.ecr.ap-southeast-1.amazonaws.com/devops-bootcamp/final-project-kengkorok:<SHA-lama>
+```
+
 3. Sahkan `https://web.korokk.com` 200 dan nama kapal kembali seperti sebelumnya.
+
+Nota: `workflow_dispatch` **bukan** jalan rollback — ia jalan pada hujung `main`, jadi ia deploy imej
+terkini, bukan imej lama. Satu-satunya cara deploy SHA tertentu ialah `-e ship_image=…` seperti di atas.
 
 ## Pembersihan (selepas penilaian)
 

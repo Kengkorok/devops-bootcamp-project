@@ -88,7 +88,7 @@ resource "null_resource" "x" {
 }
 
 resource "null_resource" "x" {
-triggers = {
-a = "b"
-}
+  triggers = {
+    a = "b"
+  }
 }

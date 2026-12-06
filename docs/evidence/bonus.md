@@ -8,12 +8,12 @@ Status per 6 Disember 2026. Semua bukti di bawah diambil daripada run sebenar, b
 | Plan gate pada PR | +3 | **Siap** | PR #5 disekat ("Required checks failing"), PR #4 lulus 3/3 |
 | Pages domain sendiri (`docs.korokk.com`) | +2 | **Siap** | `https://docs.korokk.com` + Enforce HTTPS |
 | CI push ke ECR | +3 | **Siap** | Run `47656574896` → tag `8d28fb8f1915`, digest sama di ECR |
-| CI deploy ke web (SSM Run Command) | +4 | Belum | — |
+| CI deploy ke web (SSM Run Command) | +4 | **Siap** | Run `47668780311`: container web = tag commit `main` |
 | Ansible tanpa 22 | +3 | **Siap** | `ok=49 changed=0 failed=0` melalui plugin SSM; tiada ingress 22 |
 | IAM least privilege | +2 | **Siap** | Policy Simulator: 3 `allowed`, 5 `implicitDeny` ikut reka bentuk |
 | Liputan IaC penuh | +3 | Belum | — |
 
-Jumlah bonus yang sudah boleh dituntut: **+15**.
+Jumlah bonus yang sudah boleh dituntut: **+19**.
 
 ## Format kod (+2)
 
@@ -96,6 +96,32 @@ Izin role terhad pada satu repositori ECR: `BatchCheckLayerAvailability`, `Initi
 Nota debugging yang berguna untuk penilai: percubaan pertama gagal dengan
 `Not authorized to perform sts:AssumeRoleWithWebIdentity` kerana GitHub kini memasukkan
 immutable ID pemilik/repo dalam claim `sub`; pola `StringLike` di atas menampung kedua-dua bentuk.
+
+## CI deploy ke web (+4)
+
+`deploy.yml` dipicu oleh `workflow_run` selepas `Push imej ke ECR` berjaya — deploy hanya berlaku bila imej
+benar-benar ada di ECR. Role `devops-ci-deployer` hanya boleh `ssm:SendCommand` ke **satu** instance
+(controller) dengan dokumen `AWS-RunShellScript`; tiada SSH, tiada kuasa ubah infra.
+
+Aliran: ECR push tag `<short-sha>` → SSM Run Command ke controller → `git reset --hard origin/main` →
+`ansible-playbook site.yml -e ship_image=<ECR>/<short-sha>` → smoke test `https://web.korokk.com`.
+
+| Perkara | Nilai |
+|---|---|
+| Run deploy | `47668780311` — **success** |
+| Commit `main` | `6b3312bdc18a` |
+| Imej dalam container web | `...final-project-kengkorok:6b3312bdc18a` |
+| Smoke test | `https://web.korokk.com` → HTTP 200 |
+
+![Deploy hijau](../images/workflow-deploy.png)
+![Semakan imej dalam container](../images/deploy-verified.png)
+
+Nota debugging: `aws ssm wait command-executed` hanya menunggu 100s manakala playbook ambil ~110s, jadi
+workflow guna polling sendiri. `AWS-RunShellScript` pula jalankan `/bin/sh` (dash), bukan bash — `set -euo pipefail`
+gagal dan ditukar kepada `set -eu`.
+
+Rollback: `workflow_dispatch` pada commit imej sebelumnya, atau di controller
+`ansible-playbook site.yml -e ship_image=...:<sha-lama>`.
 
 ## Ansible tanpa 22 (+3)
 

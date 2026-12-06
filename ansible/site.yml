@@ -42,6 +42,8 @@
         password: "{{ hostvars['localhost']['ecr_token'].stdout }}"
         reauthorize: true
       no_log: true
+      # Token ECR berubah setiap run; login bukan perubahan konfigurasi.
+      changed_when: false
 
     - name: Jalankan container Ship
       community.docker.docker_container:

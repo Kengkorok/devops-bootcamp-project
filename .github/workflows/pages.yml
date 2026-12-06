@@ -1,0 +1,37 @@
+name: Dokumentasi
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: Bina halaman daripada README
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y pandoc
+          mkdir -p site/docs
+          cp -r docs/images site/docs/
+          pandoc -f gfm -s README.md -o site/index.html \
+            --metadata title="Projek akhir DevOps Kengkorok"
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

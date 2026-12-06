@@ -86,3 +86,9 @@ output "ci_role_arn" {
 resource "null_resource" "x" {
   triggers = { a = "b" }
 }
+
+resource "null_resource" "x" {
+triggers = {
+a = "b"
+}
+}

@@ -1,0 +1,27 @@
+# Kedua-dua servis bind ke loopback sahaja — tiada port terbuka ke internet.
+# Cloudflare Tunnel pada host yang sama capai Grafana melalui 127.0.0.1:3000.
+services:
+  prometheus:
+    image: prom/prometheus:v3.6.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SERVER_ROOT_URL: https://monitoring.korokk.com
+      GF_SERVER_SERVE_FROM_SUB_PATH: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    restart: unless-stopped
+
+volumes:
+  grafana-data:
+  prometheus-data:

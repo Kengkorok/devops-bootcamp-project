@@ -1,0 +1,70 @@
+---
+# Satu arahan untuk seluruh konfigurasi:
+#   ansible-playbook -i inventory.ini site.yml
+#
+# 1. Docker pada semua sasaran
+# 2. Ship dari private ECR pada web
+# 3. node_exporter pada web
+# 4. Prometheus + Grafana pada monitoring
+#
+# Tag imej diambil daripada variable `ship_image` (group_vars/all.yml).
+
+- name: Docker pada semua sasaran
+  hosts: all
+  become: true
+  vars:
+    docker_users: [ubuntu]
+  roles:
+    - geerlingguy.docker
+
+- name: Deploy Ship dari private ECR
+  hosts: web
+  become: true
+  tasks:
+    - name: Pasang AWS CLI, curl dan unzip
+      ansible.builtin.apt:
+        name:
+          - awscli
+          - curl
+          - unzip
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Ambil token ECR
+      ansible.builtin.command:
+        cmd: "aws ecr get-login-password --region {{ aws_region }}"
+      register: ecr_token
+      changed_when: false
+      no_log: true
+
+    - name: Log masuk ke registry ECR
+      community.docker.docker_login:
+        registry: "{{ ship_image.split('/')[0] }}"
+        username: AWS
+        password: "{{ ecr_token.stdout }}"
+        reauthorize: true
+      no_log: true
+
+    - name: Jalankan container Ship
+      community.docker.docker_container:
+        name: ship
+        image: "{{ ship_image }}"
+        state: started
+        restart_policy: unless-stopped
+        published_ports:
+          - "80:80"
+        pull: true
+
+    - name: Ship menjawab pada port 80
+      ansible.builtin.uri:
+        url: http://127.0.0.1:80/
+        status_code: 200
+      retries: 5
+      delay: 3
+      register: ship_health
+      until: ship_health.status == 200
+      changed_when: false
+
+- import_playbook: playbook-exporter.yaml
+- import_playbook: playbook-stack.yaml

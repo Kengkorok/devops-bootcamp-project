@@ -5,7 +5,7 @@ Status per 6 Disember 2026. Semua bukti di bawah diambil daripada run sebenar, b
 | Bonus | Mata | Status | Bukti |
 |---|---|---|---|
 | Format kod (`terraform fmt -check`) | +2 | **Siap** | PR #2: run `47659310877` gagal (exit 3, fmt), run `47660178362` lulus |
-| Plan gate pada PR | +3 | Belum | — |
+| Plan gate pada PR | +3 | **Siap** | PR #5 disekat ("Required checks failing"), PR #4 lulus 3/3 |
 | Pages domain sendiri (`docs.korokk.com`) | +2 | **Siap** | `https://docs.korokk.com` + Enforce HTTPS |
 | CI push ke ECR | +3 | **Siap** | Run `47656574896` → tag `8d28fb8f1915`, digest sama di ECR |
 | CI deploy ke web (SSM Run Command) | +4 | Belum | — |
@@ -13,7 +13,7 @@ Status per 6 Disember 2026. Semua bukti di bawah diambil daripada run sebenar, b
 | IAM least privilege | +2 | **Siap** | Policy Simulator: 3 `allowed`, 5 `implicitDeny` ikut reka bentuk |
 | Liputan IaC penuh | +3 | Belum | — |
 
-Jumlah bonus yang sudah boleh dituntut: **+12**.
+Jumlah bonus yang sudah boleh dituntut: **+15**.
 
 ## Format kod (+2)
 
@@ -37,6 +37,27 @@ Bukti berpasangan — merah dahulu, kemudian hijau selepas betul:
 ![Run hijau](../images/pr-format-green.png)
 
 Nota: kegagalan kedua bukan fmt, tetapi validate — menunjukkan kedua-dua langkah dalam workflow benar-benar jalan.
+
+## Plan gate (+3)
+
+Role `devops-ci-planner` mempercayai token OIDC dengan `sub: repo:Kengkorok/devops-bootcamp-project:pull_request`
+— PR dari fork tidak menerima token untuk repo ini. Izin baca-sahaja: `s3:Get*`/`s3:List*` pada bucket state
+dan bucket transfer, `ec2:Describe*`, `ecr:Describe*`/`List*`/`Get*`, `iam:Get*`/`List*`, `ssm:Describe*`/`List*`.
+
+Workflow `plan.yml` jalan pada setiap PR: `terraform plan -lock=false` (role baca-sahaja tidak menulis `.tflock`
+ke bucket state), hasil masuk Step Summary dan komen automatik pada PR.
+
+Ruleset `main-protected` (Active): wajib pull request + status check `plan` lulus.
+
+| PR | Kandungan | Keputusan |
+|---|---|---|
+| #4 | perubahan kecil | **success** — `No changes. Your infrastructure matches the configuration.` |
+| #5 | sengaja rujuk `var.tiada_variable_ini` | **failure** — `Reference to undeclared input variable` |
+
+PR #5 memaparkan **"Required checks failing"** dan butang merge dimatikan; PR #4 **"Ready to merge"** 3/3 hijau.
+
+![Merge disekat](../images/pr-merge-blocked.png)
+![Plan hijau](../images/pr-plan-green.png)
 
 ## Pages domain sendiri (+2)
 

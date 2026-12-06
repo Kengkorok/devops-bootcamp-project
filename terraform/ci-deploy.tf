@@ -45,10 +45,11 @@ data "aws_iam_policy_document" "ci_deployer" {
   }
 
   statement {
-    sid       = "ShellDocumentOnly"
-    effect    = "Allow"
-    actions   = ["ssm:SendCommand"]
-    resources = ["arn:aws:ssm:ap-southeast-1:${data.aws_caller_identity.current.account_id}:document/AWS-RunShellScript"]
+    sid     = "ShellDocumentOnly"
+    effect  = "Allow"
+    actions = ["ssm:SendCommand"]
+    # Dokumen milik AWS: akaun dalam ARN sengaja kosong
+    resources = ["arn:aws:ssm:ap-southeast-1::document/AWS-RunShellScript"]
   }
 
   statement {

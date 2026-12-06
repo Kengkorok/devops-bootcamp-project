@@ -131,6 +131,16 @@ data "aws_iam_policy_document" "controller" {
   }
 
   statement {
+    sid     = "SsmStartSessionDocument"
+    effect  = "Allow"
+    actions = ["ssm:StartSession"]
+    resources = [
+      "arn:aws:ssm:${local.region}::document/SSM-SessionManagerRunShell",
+      "arn:aws:ssm:${local.region}:${local.account_id}:document/*",
+    ]
+  }
+
+  statement {
     sid    = "SsmSessionSelf"
     effect = "Allow"
     actions = [
@@ -140,6 +150,13 @@ data "aws_iam_policy_document" "controller" {
       "ssm:GetConnectionStatus",
     ]
     resources = ["arn:aws:ssm:${local.region}:${local.account_id}:session/*"]
+  }
+
+  statement {
+    sid       = "EcrAuthToken"
+    effect    = "Allow"
+    actions   = ["ecr:GetAuthorizationToken"]
+    resources = ["*"]
   }
 
   statement {

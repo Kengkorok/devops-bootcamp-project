@@ -1,6 +1,5 @@
-# Play ini idempotent: kali kedua mesti changed=0.
-# Docker sudah dipasang oleh play pertama dalam site.yml — jangan ulang role di sini.
-- name: Naikkan stack pemantauan
+
+- name: Naikkan stack monitoring
   hosts: monitoring
   become: true
   vars:
@@ -17,14 +16,14 @@
         src: prometheus.yaml
         dest: "{{ monitoring_dir }}/prometheus.yaml"
         mode: "0644"
-      notify: Restart stack pemantauan
+      notify: Restart stack monitoring
 
     - name: Hantar compose.yaml
       ansible.builtin.copy:
         src: compose.yaml
         dest: "{{ monitoring_dir }}/compose.yaml"
         mode: "0644"
-      notify: Restart stack pemantauan
+      notify: Restart stack monitoring
 
     - name: Pastikan Prometheus + Grafana berjalan
       community.docker.docker_compose_v2:
@@ -33,7 +32,7 @@
         pull: missing
 
   handlers:
-    - name: Restart stack pemantauan
+    - name: Restart stack monitoring
       community.docker.docker_compose_v2:
         project_src: "{{ monitoring_dir }}"
         state: restarted

@@ -82,3 +82,7 @@ output "ci_role_arn" {
   description = "Nilai untuk secrets/vars CI_ROLE_ARN"
   value       = aws_iam_role.ci_publisher.arn
 }
+
+resource "null_resource" "x" {
+  triggers = { a = "b" }
+}

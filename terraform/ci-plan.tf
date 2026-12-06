@@ -81,3 +81,7 @@ output "ci_plan_role_arn" {
 }
 
 # ujian plan gate
+
+resource "aws_ecr_repository" "uji" {
+  name = var.tiada_variable_ini
+}

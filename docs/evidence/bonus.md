@@ -127,7 +127,9 @@ devops-ci-publisher            ecr:PutImage               BOLEH        (allowed)
 devops-ci-publisher            iam:CreateUser             TIDAK BOLEH  (implicitDeny)
 ```
 
-Log penuh: [`iam-simulator.txt`](iam-simulator.txt).
+Log penuh: [`iam-simulator.txt`](iam-simulator.txt). Skrip boleh diulang: [`iam-simulator.sh`](iam-simulator.sh).
+
+![IAM Policy Simulator](../images/iam-simulator.png)
 
 Bacaan: web boleh tarik imej tetapi tidak boleh tolak; monitoring langsung tiada akses ECR;
 controller boleh ambil token tetapi tidak boleh tolak; CI hanya boleh tolak ke satu repositori dan

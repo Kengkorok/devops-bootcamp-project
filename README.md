@@ -24,8 +24,8 @@ Laman Ship (aplikasi), dashboard Grafana (monitoring).
 | [`terraform/`](https://github.com/Kengkorok/devops-bootcamp-project/tree/main/terraform) | VPC, subnet, NAT, EIP, 3× EC2, IAM/SSM, ECR — state di S3 |
 | [`ansible/`](https://github.com/Kengkorok/devops-bootcamp-project/tree/main/ansible) | Docker, deploy Ship, node_exporter, Prometheus + Dashboard Grafana (JSON) |
 | [`app/`](https://github.com/Kengkorok/devops-bootcamp-project/tree/main/app) | Kod app Ship, Dockerfile (imej di ECR) |
-| [`docs/architecture.md`](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/architecture.md) | Seni bina dan rajah laluan rangkaian |
-| [`docs/runbook.md`](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/runbook.md) | Arahan boleh diulang dari kosong |
+| [`docs/architecture.md`](docs/architecture.md) | Seni bina dan rajah laluan rangkaian |
+| [`docs/runbook.md`](docs/runbook.md) | Arahan boleh diulang dari kosong |
 | [`docs/evidence/`](https://github.com/Kengkorok/devops-bootcamp-project/tree/main/docs/evidence) | Bukti bergambar ikut seksyen rubrik |
 
 ## Kod aplikasi Ship
@@ -64,7 +64,7 @@ Internet
 
 ![Route table dalam devops-vpc](docs/images/route-tables.png)
 
-Rajah penuh + tangkapan association route table: [docs/architecture.md](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/architecture.md).
+Rajah penuh + tangkapan association route table: [docs/architecture.md](docs/architecture.md).
 
 ## Prasyarat
 
@@ -83,7 +83,7 @@ Rajah penuh + tangkapan association route table: [docs/architecture.md](https://
 | 4. Sahkan | pelayar peribadi | web + Grafana + `up{job="web"}` |
 | 5. Selepas itu | CI | merge ke `main` → imej ditolak ECR → controller deploy sendiri |
 
-Arahan penuh dengan nilai sebenar: [docs/runbook.md](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/runbook.md).
+Arahan penuh dengan nilai sebenar: [docs/runbook.md](docs/runbook.md).
 
 ## CI/CD
 
@@ -110,7 +110,7 @@ dengan tag commit itu → `https://web.korokk.com` 200.
 
 ![Deploy melalui CI](docs/images/workflow-deploy.png)
 
-Butiran dan bukti: [docs/evidence/bonus.md](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/evidence/bonus.md).
+Butiran dan bukti: [docs/evidence/bonus.md](docs/evidence/bonus.md).
 
 ## Bukti
 
@@ -128,9 +128,9 @@ Playbook dijalankan dua kali, `changed=0` pada kedua-dua host:
 
 ## Indeks dokumentasi
 
-- [Seni bina & rangkaian](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/architecture.md)
-- [Runbook](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/runbook.md)
-- Bukti: [Infrastruktur](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/evidence/infrastructure.md) · [Konfigurasi](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/evidence/configuration.md) · [Pemantauan](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/evidence/monitoring.md) · [Domain & akses](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/evidence/domain-access.md) · [Bonus](https://github.com/Kengkorok/devops-bootcamp-project/blob/main/docs/evidence/bonus.md)
+- [Seni bina & rangkaian](docs/architecture.md)
+- [Runbook](docs/runbook.md)
+- Bukti: [Infrastruktur](docs/evidence/infrastructure.md) · [Konfigurasi](docs/evidence/configuration.md) · [Pemantauan](docs/evidence/monitoring.md) · [Domain & akses](docs/evidence/domain-access.md) · [Bonus](docs/evidence/bonus.md)
 
 ## Pembersihan
 

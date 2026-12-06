@@ -58,10 +58,10 @@ jobs:
           }
           CSS
 
-          # Tukar pautan .md kepada .html supaya boleh diklik dalam laman
-          linkfix() { sed -E 's/\]\(([^)]+)\.md\)/](\1.html)/g'; }
+          # Pautan relatif .md -> .html; URL penuh dibiarkan (lihat docs/scripts/fix-links.py)
+          linkfix() { python3 docs/scripts/fix-links.py "$1"; }
 
-          linkfix < README.md | pandoc -f gfm -s --css style.css -o site/index.html \
+          linkfix README.md | pandoc -f gfm -s --css style.css -o site/index.html \
             --metadata title="Projek akhir DevOps Kengkorok"
 
           for f in docs/*.md docs/evidence/*.md; do
@@ -69,7 +69,7 @@ jobs:
             out="site/${f%.md}.html"
             mkdir -p "$(dirname "$out")"
             cp style.css "$(dirname "$out")/style.css"
-            linkfix < "$f" | pandoc -f gfm -s --css style.css \
+            linkfix "$f" | pandoc -f gfm -s --css style.css \
               -o "$out" --metadata title="$(basename "${f%.md}")"
           done
 

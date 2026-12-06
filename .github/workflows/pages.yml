@@ -10,6 +10,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   pages:
     runs-on: ubuntu-latest
@@ -21,13 +25,56 @@ jobs:
 
       - uses: actions/configure-pages@v5
 
-      - name: Bina halaman daripada README
+      - name: Bina halaman daripada semua markdown
         run: |
           sudo apt-get update -qq && sudo apt-get install -y pandoc
           mkdir -p site/docs
-          cp -r docs/images site/docs/
-          pandoc -f gfm -s README.md -o site/index.html \
+          cp -r docs/images site/docs/images
+
+          # Gaya ringkas, sesuai dibaca di telefon
+          cat > style.css <<'CSS'
+          :root { color-scheme: light dark; }
+          body { max-width: 46rem; margin: 0 auto; padding: 1.2rem;
+                 font: 16px/1.65 -apple-system, "Segoe UI", Roboto, sans-serif;
+                 color: #1b1b1b; background: #fff; }
+          h1, h2, h3 { line-height: 1.25; margin-top: 1.8em; }
+          a { color: #0b62c4; }
+          code { background: #f2f4f7; padding: .1em .35em; border-radius: 4px; font-size: .9em; }
+          pre { background: #f2f4f7; padding: .9rem; border-radius: 8px; overflow-x: auto; }
+          pre code { background: none; padding: 0; }
+          img { max-width: 100%; height: auto; border: 1px solid #e2e6ea; border-radius: 6px; }
+          table { border-collapse: collapse; width: 100%; font-size: .95em; }
+          th, td { border: 1px solid #dfe3e8; padding: .45rem .6rem; text-align: left; }
+          th { background: #f7f9fb; }
+          blockquote { border-left: 4px solid #cbd5e1; margin-left: 0; padding-left: 1rem; color: #475569; }
+          .nav { font-size: .9em; margin-bottom: 1.5rem; }
+          @media (prefers-color-scheme: dark) {
+            body { color: #e6e6e6; background: #14161a; }
+            a { color: #7db6ff; }
+            code, pre { background: #23262c; }
+            th { background: #23262c; }
+            th, td { border-color: #333842; }
+            img { border-color: #333842; }
+          }
+          CSS
+
+          # Tukar pautan .md kepada .html supaya boleh diklik dalam laman
+          linkfix() { sed -E 's/\]\(([^)]+)\.md\)/](\1.html)/g'; }
+
+          linkfix < README.md | pandoc -f gfm -s --css style.css -o site/index.html \
             --metadata title="Projek akhir DevOps Kengkorok"
+
+          for f in docs/*.md docs/evidence/*.md; do
+            [ -f "$f" ] || continue
+            out="site/${f%.md}.html"
+            mkdir -p "$(dirname "$out")"
+            cp style.css "$(dirname "$out")/style.css"
+            linkfix < "$f" | pandoc -f gfm -s --css style.css \
+              -o "$out" --metadata title="$(basename "${f%.md}")"
+          done
+
+          cp style.css site/style.css
+          find site -name '*.html' | sort
 
       - uses: actions/upload-pages-artifact@v4
         with:

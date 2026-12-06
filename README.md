@@ -14,6 +14,8 @@ Laman Ship (aplikasi), dashboard Grafana (monitoring).
 > **Akaun penilai Grafana:** username `penilai` — kata laluan akan dihantar dalam LMS Infratify
 >
 > **Status semasa:** imej yang berjalan di web ialah `6b3312bdc18a` — dibina dan digelar oleh CI, bukan push manual.
+> Build hanya dicetuskan apabila `app/**` berubah, jadi commit dokumentasi selepas itu (contoh `0ef30d9`)
+> tidak menukar imej. Semak semasa: `bash docs/evidence/verify-deploy.sh`.
 
 ![Seni bina projek](docs/images/architecture.png)
 

@@ -59,11 +59,25 @@ Grafana pula berjalan pada 127.0.0.1:3000 dan diakses melalui Cloudflare Tunnel 
 
 ## Gambar
 
-- Route Table
-- Terraform State
-- SSM Fleet Manager
-- Elastic IP
-- Security Groups
+![VPC devops-vpc](images/vpc.png)
+
+![Route table dalam devops-vpc](images/route-tables.png)
+
+![Route public ke IGW](images/route-public.png)
+
+![Route private ke NAT](images/route-private.png)
+
+![Dua Elastic IP](images/eip.png)
+
+![Security group public](images/security-groups.png)
+
+![Security group private, tiada ingress](images/sg-private.png)
+
+![Tiga instance](images/ec2-instances.png)
+
+![SSM Fleet Online](images/ssm-fleet.png)
+
+![Terraform state dalam S3](images/state-s3.png)
 
 ## Design Decisions
 

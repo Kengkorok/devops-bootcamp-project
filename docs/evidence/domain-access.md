@@ -35,4 +35,4 @@ Egress diperlukan: TCP/UDP 7844 + DNS/HTTPS keluar melalui NAT.
 - [ ] Prometheus dan Grafana bind ke loopback (`127.0.0.1`).
 
 ![Monitoring tiada public IP](../images/monitoring-no-public-ip.png)
-![SG monitoring](../images/sg-monitoring.png)
+![SG monitoring](../images/sg-private.png)

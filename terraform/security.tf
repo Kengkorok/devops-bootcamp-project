@@ -22,7 +22,7 @@ resource "aws_vpc_security_group_ingress_rule" "web_http" {
 
 resource "aws_vpc_security_group_ingress_rule" "web_node_exporter" {
   security_group_id = aws_security_group.public.id
-  description       = "node_exporter — scrape dari monitoring sahaja"
+  description       = "node_exporter: scrape dari monitoring sahaja"
   cidr_ipv4         = "10.0.0.136/32"
   ip_protocol       = "tcp"
   from_port         = 9100

@@ -159,6 +159,20 @@ data "aws_iam_policy_document" "controller" {
     resources = ["*"]
   }
 
+  # Token yang dicetak controller membawa identiti controller, jadi controller
+  # juga perlu izin pull pada repo projek.
+  statement {
+    sid    = "EcrPullProjectRepo"
+    effect = "Allow"
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:BatchGetImage",
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:DescribeImages",
+    ]
+    resources = [aws_ecr_repository.final.arn]
+  }
+
   statement {
     sid       = "SsmTransferBucketList"
     effect    = "Allow"

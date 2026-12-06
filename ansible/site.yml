@@ -21,24 +21,16 @@
   hosts: web
   become: true
   tasks:
-    - name: Pasang AWS CLI, curl dan unzip
-      ansible.builtin.apt:
-        name:
-          - awscli
-          - curl
-          - unzip
-        state: present
-        update_cache: true
-        cache_valid_time: 3600
-
-    - name: Ambil token ECR
+    - name: Ambil token ECR dari controller
       ansible.builtin.command:
         cmd: "aws ecr get-login-password --region {{ aws_region }}"
+      delegate_to: localhost
+      become: false
       register: ecr_token
       changed_when: false
       no_log: true
 
-    - name: Log masuk ke registry ECR
+    - name: Log masuk ke registry ECR pada web
       community.docker.docker_login:
         registry: "{{ ship_image.split('/')[0] }}"
         username: AWS

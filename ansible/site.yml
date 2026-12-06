@@ -3,9 +3,10 @@
 #   ansible-playbook -i inventory.ini site.yml
 #
 # 1. Docker pada semua sasaran
-# 2. Ship dari private ECR pada web
-# 3. node_exporter pada web
-# 4. Prometheus + Grafana pada monitoring
+# 2. Token ECR diambil pada controller (controller ada AWS CLI + instance role)
+# 3. Ship dari private ECR pada web
+# 4. node_exporter pada web
+# 5. Prometheus + Grafana pada monitoring
 #
 # Tag imej diambil daripada variable `ship_image` (group_vars/all.yml).
 
@@ -17,24 +18,28 @@
   roles:
     - geerlingguy.docker
 
-- name: Deploy Ship dari private ECR
-  hosts: web
-  become: true
+- name: Ambil token ECR pada controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
   tasks:
-    - name: Ambil token ECR dari controller
+    - name: Token ECR
       ansible.builtin.command:
         cmd: "aws ecr get-login-password --region {{ aws_region }}"
-      delegate_to: localhost
-      become: false
       register: ecr_token
       changed_when: false
       no_log: true
 
+- name: Deploy Ship dari private ECR
+  hosts: web
+  become: true
+  tasks:
     - name: Log masuk ke registry ECR pada web
       community.docker.docker_login:
         registry: "{{ ship_image.split('/')[0] }}"
         username: AWS
-        password: "{{ ecr_token.stdout }}"
+        password: "{{ hostvars['localhost']['ecr_token'].stdout }}"
         reauthorize: true
       no_log: true
 
